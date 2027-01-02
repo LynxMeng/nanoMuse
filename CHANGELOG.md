@@ -14,6 +14,7 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 ### Runtime
 
 - Added sharing for finished background results, including quiet ones. The original device now checks that a proposal still matches its plan before applying a decision from another device. For #1170 and #593.
+- Fixed unencoded contact notes and URLs ending in `=` swallowing the next field or card. Quoted-printable soft line breaks now apply only to properties that declare that encoding.
 - Added optional tool lookup for models with small context windows. The runtime checks permissions for the selected tool, including when its arguments arrive as JSON text. For #926.
 - Fixed a repeated sync overwriting a pending edit to a profile document, including files with no final newline. For #1226.
 - Fixed a delayed reminder resetting the next check-in after you changed or disabled it. For #1227.

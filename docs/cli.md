@@ -122,6 +122,8 @@ The `calendar` tool reads the same schedule. Its `draft` action writes an `.ics`
 
 ## Contacts
 
+The reader joins quoted-printable soft line breaks (a trailing `=`) only on properties that declare `ENCODING=QUOTED-PRINTABLE`. An unencoded note, URL or other property ending in `=` keeps the equals sign and leaves following fields and cards intact.
+
 ```bash
 nanomuse contacts search "ali"                          # by name, nickname, company, email or phone
 nanomuse contacts list -n 20                            # the first people alphabetically

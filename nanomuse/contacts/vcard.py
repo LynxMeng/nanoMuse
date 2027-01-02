@@ -187,15 +187,45 @@ def _birthday(value: str) -> str:
     return v
 
 
+def _join_soft_breaks(unfolded: str) -> list[str]:
+    """A trailing '=' continues only a quoted-printable property, never a plain URL."""
+    lines = unfolded.split("\n")
+    logical: list[str] = []
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        i += 1
+        if line.endswith("=") and _is_qp_line(line):
+            parts = []
+            while line.endswith("=") and i < len(lines):
+                following = lines[i].strip().upper()
+                if not following or following in ("BEGIN:VCARD", "END:VCARD"):
+                    break
+                parts.append(line[:-1])
+                line = lines[i]
+                i += 1
+            line = "".join([*parts, line])
+        logical.append(line)
+    return logical
+
+
+def _is_qp_line(line: str) -> bool:
+    # Hide separators in quoted parameters before examining the header. Keep the
+    # encoding token itself when quoted, and never search inside the property value.
+    header = re.sub(
+        r'"[^"]*"', lambda m: m[0] if m[0].lower() == '"quoted-printable"' else '""', line
+    )
+    params, sep, _ = header.partition(":")
+    return bool(sep) and "quoted-printable" in _params(params.partition(";")[2]).get("ENCODING", [])
+
+
 def parse_vcards(text: str, source: str = "") -> list[Contact]:
     """Every vCard in ``text``. Cards without a name and without an email or phone are
     skipped (some exports contain empty cards)."""
     unfolded = _FOLD.sub("", text.replace("\r\n", "\n").replace("\r", "\n"))
-    # 2.1 quoted-printable soft line breaks: '=' at the end of a line continues it
-    unfolded = re.sub(r"=\n(?=[^\n])", "", unfolded)
     contacts: list[Contact] = []
     card: list[str] | None = None
-    for line in unfolded.split("\n"):
+    for line in _join_soft_breaks(unfolded):
         upper = line.strip().upper()
         if upper == "BEGIN:VCARD":
             card = []

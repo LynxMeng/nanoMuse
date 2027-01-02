@@ -130,6 +130,8 @@ nanomuse calendar remove Family
 
 ## 联系人 {#contacts}
 
+读取器只会在确实声明 `ENCODING=QUOTED-PRINTABLE` 的属性内合并软换行，即行尾的 `=`。未编码的备注、链接或其他以 `=` 结尾的属性会保留这个等号，后面的字段和卡片也不受影响。
+
 ```bash
 nanomuse contacts search "ali"                          # by name, nickname, company, email or phone
 nanomuse contacts list -n 20                            # the first people alphabetically
