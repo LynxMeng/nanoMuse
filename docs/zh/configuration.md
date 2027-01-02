@@ -407,6 +407,8 @@ url  = "~/family.ics"
 
 ### 联系人 {#contacts}
 
+读取器会忽略 `.vcf` 文件或粘贴文本最开头的一个 UTF-8 BOM，无论文件来自本机、上传还是链接，因此第一张卡片不会丢失。备注内容中的 BOM 会原样保留，来源文件也不会被改写。
+
 智能体联系某个人前会先查通讯录，不猜邮箱地址。邮件审批卡片会显示通讯录中的收件人姓名，查不到时提示你。来源为 `.vcf` 文件，可以指定文件路径、从手机上传到 `<data_dir>/contacts/`，或提供保存在保险库中的链接。Google 通讯录的导出 → vCard、iCloud、Outlook 的人员 → 管理 → 导出、Nextcloud、iPhone 的通讯录 → 全选 → 共享，以及 Android 都能导出此类文件。
 
 程序支持 vCard 2.1、3.0、4.0，包括 Apple 的 `item1.` 标签分组，以及旧手机用 quoted-printable 编码保存的姓名。链接返回的内容缓存在 `<data_dir>/contacts-cache.json`，权限 0600。

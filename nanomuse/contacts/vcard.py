@@ -190,6 +190,8 @@ def _birthday(value: str) -> str:
 def parse_vcards(text: str, source: str = "") -> list[Contact]:
     """Every vCard in ``text``. Cards without a name and without an email or phone are
     skipped (some exports contain empty cards)."""
+    if text.startswith("\ufeff"):
+        text = text[1:]  # UTF-8 BOM decoded as text; only one at the start of the input
     unfolded = _FOLD.sub("", text.replace("\r\n", "\n").replace("\r", "\n"))
     # 2.1 quoted-printable soft line breaks: '=' at the end of a line continues it
     unfolded = re.sub(r"=\n(?=[^\n])", "", unfolded)

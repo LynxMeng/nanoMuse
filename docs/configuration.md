@@ -374,6 +374,8 @@ Across clock changes, a repeating meeting with an explicit end keeps its elapsed
 
 ### Contacts
 
+The reader ignores one UTF-8 BOM at the very beginning of a `.vcf` file or pasted text, whether the file is local, uploaded or fetched from a link, so the first card is kept. A BOM inside a note stays intact, and source files are not modified.
+
 Who is who. The agent looks people up before writing to them and never guesses an address; the approval card for an email names the recipient from the address book and warns when it does not know them. Sources are `.vcf` files (Google Contacts (*Export → vCard*), iCloud, Outlook (*People → Manage → Export*), Nextcloud, an iPhone (*Contacts → select all → Share*) and Android all export one), as a path, an upload from the phone (kept under `<data_dir>/contacts/`), or a link (kept in the vault). vCard 2.1, 3.0 and 4.0 are read, including Apple's `item1.` label groups and quoted-printable names from old phones. Link text is cached in `<data_dir>/contacts-cache.json` (mode 0600).
 
 ```toml

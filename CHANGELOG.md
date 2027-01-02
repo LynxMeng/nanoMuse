@@ -17,6 +17,7 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 - Added optional tool lookup for models with small context windows. The runtime checks permissions for the selected tool, including when its arguments arrive as JSON text. For #926.
 - Fixed a repeated sync overwriting a pending edit to a profile document, including files with no final newline. For #1226.
 - Fixed a delayed reminder resetting the next check-in after you changed or disabled it. For #1227.
+- Fixed contact files saved with a UTF-8 BOM dropping the first card, including local, uploaded and linked sources and the agent's own book.
 - Kept screenshot captions and other runtime prompts with their original exchange when trimming long chats, including reopened chats. For #1228.
 - Added optional difficulty scoring to the Python runtime. By default, enabling scoring only records the result. Active mode can switch to a stronger model on the selected provider for one task. For #922 and #930.
 - Added optional signing for the Python audit log. `nanomuse audit --verify` checks existing signed entries even when signing is off and reports damaged lines without stopping. For #927.
