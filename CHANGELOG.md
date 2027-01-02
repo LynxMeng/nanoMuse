@@ -18,6 +18,7 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 - Fixed a repeated sync overwriting a pending edit to a profile document, including files with no final newline. For #1226.
 - Fixed a delayed reminder resetting the next check-in after you changed or disabled it. For #1227.
 - Kept screenshot captions and other runtime prompts with their original exchange when trimming long chats, including reopened chats. For #1228.
+- Fixed a failed update to a contact leaving the new email, phone or note in memory while the file still held the old details.
 - Added optional difficulty scoring to the Python runtime. By default, enabling scoring only records the result. Active mode can switch to a stronger model on the selected provider for one task. For #922 and #930.
 - Added optional signing for the Python audit log. `nanomuse audit --verify` checks existing signed entries even when signing is off and reports damaged lines without stopping. For #927.
 - Paused saved permissions when the approval policy changes. Older permissions need to be granted again after upgrading the Python runtime. The web app can revoke a paused permission without removing a newer grant for the same tool in another chat. For #929.

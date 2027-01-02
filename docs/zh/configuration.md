@@ -426,6 +426,8 @@ url  = "{{vault:CONTACTS_NEXTCLOUD}}"   # a link, kept in the vault: nanomuse va
 
 除这些来源外，程序始终保留「我的联系人」，文件为 `<data_dir>/contacts.vcf`。聊天中告诉智能体的人，例如「房东是 Bob Li，bob@example.com」，会通过 `contacts` 的 action=add 加入这里。这是智能体唯一可以写入和删除联系人的通讯录。
 
+更新本地联系人时，程序先修改副本。写入前失败不会改变内存中的原记录。若写入后无法重新读取，程序会报告错误，磁盘内容可能已改变。
+
 `contacts` 可按姓名、昵称、公司、邮箱或电话搜索，要求每个搜索词都匹配，支持前缀，中文姓名中的单个字也可匹配。查询联系人会读取私密数据，因此将对话标为已污染。CLI 对应命令为 `nanomuse contacts search | list | add | sources | add-source | remove-source`。
 
 ### 网页搜索 {#web-search}

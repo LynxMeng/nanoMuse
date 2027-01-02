@@ -11,6 +11,7 @@ of its own in the data directory, the only source that is written to.
 from __future__ import annotations
 
 import asyncio
+import copy
 import json
 import re
 import time
@@ -353,6 +354,10 @@ class ContactBook:
             raise ValueError("give at least an email, a phone number, a company or a note")
         own = list(self.own)
         existing = next((c for c in own if c.name.lower() == name.lower()), None)
+        if existing is not None:
+            index = own.index(existing)
+            existing = copy.deepcopy(existing)
+            own[index] = existing
         parts = name.split()
         contact = existing or Contact(
             id="own-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40],
@@ -396,7 +401,15 @@ class ContactBook:
         self.own_file.parent.mkdir(parents=True, exist_ok=True)
         self.own_file.write_text("".join(render_vcard(c) for c in contacts), encoding="utf-8")
         keep_private(self.own_file)
+        previous = self.states[OWN]
         self._load_own()
+        error = self.states[OWN].error
+        if error or len(self.own) != len(contacts):
+            self.states[OWN] = previous
+            detail = error or "unexpected contact count"
+            raise RuntimeError(
+                f"Address book written but could not verify saved contacts: {detail}"
+            )
 
 
 __all__ = ["OWN", "ContactBook", "SourceState"]
