@@ -141,6 +141,8 @@ nanomuse contacts remove-source Google
 
 智能体可通过 `contacts` 工具查询同一份联系人数据。`doctor` 会显示联系人总数及各通讯录来源。
 
+姓名、备注及其他文本字段的换行会按 vCard 转义保存。从 Windows（`\r\n`）、旧 Mac（`\r`）或混合换行输入的多行备注，在内存中统一为 LF 换行，写出的 `.vcf` 仅在 vCard 行之间使用 CRLF。`add` 返回的备注与写入后读回的规范化内容一致。
+
 ## 联系人的智能体 {#peers}
 
 ```bash

@@ -133,6 +133,8 @@ nanomuse contacts remove-source Google
 
 The agent has the same view through its `contacts` tool; `doctor` reports how many people it knows and from where.
 
+Line breaks in names, notes and other text fields are saved as vCard escapes. Notes pasted from Windows (`\r\n`), classic Mac (`\r`) or mixed input reopen with LF line breaks in memory, and the written `.vcf` uses CRLF only between vCard lines. `add` returns the same normalized note it stores.
+
 ## Peers
 
 ```bash

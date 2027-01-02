@@ -347,6 +347,7 @@ class ContactBook:
         if self.own_file is None:
             raise RuntimeError("the address book has no file to write to")
         name = name.strip()
+        note = note.replace("\r\n", "\n").replace("\r", "\n")
         if not name:
             raise ValueError("a contact needs a name")
         if not (email.strip() or phone.strip() or org.strip() or note.strip()):
@@ -394,7 +395,9 @@ class ContactBook:
     def _write_own(self, contacts: list[Contact]) -> None:
         assert self.own_file is not None
         self.own_file.parent.mkdir(parents=True, exist_ok=True)
-        self.own_file.write_text("".join(render_vcard(c) for c in contacts), encoding="utf-8")
+        self.own_file.write_text(
+            "".join(render_vcard(c) for c in contacts), encoding="utf-8", newline=""
+        )
         keep_private(self.own_file)
         self._load_own()
 
