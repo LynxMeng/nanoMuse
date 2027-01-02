@@ -411,6 +411,8 @@ url  = "~/family.ics"
 
 程序支持 vCard 2.1、3.0、4.0，包括 Apple 的 `item1.` 标签分组，以及旧手机用 quoted-printable 编码保存的姓名。链接返回的内容缓存在 `<data_dir>/contacts-cache.json`，权限 0600。
 
+vCard 参数值的引号内可以包含 `:`、`;` 和 `,`，属性值的起点不会因此错位，参数也不会被拆开。引号未闭合的格式错误只跳过该行，后续字段和卡片仍会正常读取。
+
 ```toml
 [connectors.contacts]
 enabled = true                    # on by default: the agent's own book needs no source

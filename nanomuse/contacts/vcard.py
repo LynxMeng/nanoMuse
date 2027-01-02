@@ -16,9 +16,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 _FOLD = re.compile(r"\r?\n[ \t]")
-_LINE = re.compile(
-    r"^(?:(?P<group>[A-Za-z0-9-]+)\.)?(?P<name>[A-Za-z0-9-]+)(?P<params>(?:;[^:]*)?):(?P<value>.*)$"
-)
+_TOKEN = re.compile(r"[A-Za-z0-9-]+")
 
 
 @dataclass
@@ -133,18 +131,79 @@ def _split(value: str, sep: str) -> list[str]:
     return parts
 
 
+def _split_unquoted(raw: str, separator: str) -> list[str]:
+    """Split on separators outside double-quoted parameter values."""
+    parts: list[str] = []
+    current: list[str] = []
+    quoted = False
+    for ch in raw:
+        if ch == '"':
+            quoted = not quoted
+            current.append(ch)
+        elif ch == separator and not quoted:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(ch)
+    parts.append("".join(current))
+    return parts
+
+
+def _unquoted_colon(line: str) -> int:
+    """The property/value colon, ignoring colons inside quoted parameters; -1 if unclosed."""
+    quoted = False
+    for index, ch in enumerate(line):
+        if ch == '"':
+            quoted = not quoted
+        elif ch == ":" and not quoted:
+            return index
+    return -1
+
+
+def _parse_line(line: str) -> tuple[str, str, str, str] | None:
+    """(group, name, raw params, value), or None for a malformed header.
+
+    Quoted parameter values may contain ':', ';' and ','. State is local to this line, so
+    an unclosed quote skips only this property and cannot leak into the next card.
+    """
+    colon = _unquoted_colon(line)
+    if colon < 0:
+        return None
+    header, value = line[:colon], line[colon + 1 :]
+    parts = _split_unquoted(header, ";")
+    prop = parts[0]
+    group = ""
+    if "." in prop:
+        group, _, prop = prop.rpartition(".")
+        if not group or not _TOKEN.fullmatch(group):
+            return None
+    if not _TOKEN.fullmatch(prop):
+        return None
+    raw_params = ";" + ";".join(parts[1:]) if len(parts) > 1 else ""
+    return group, prop, raw_params, value
+
+
 def _params(raw: str) -> dict[str, list[str]]:
     """';TYPE=work,pref;X=1' (or 2.1's bare ';WORK;PREF') → {'TYPE': ['work','pref'], ...}."""
     out: dict[str, list[str]] = {}
-    for part in raw.split(";"):
+    for part in _split_unquoted(raw, ";"):
         if not part:
             continue
         if "=" in part:
             key, _, val = part.partition("=")
-            values = [v.strip().strip('"').lower() for v in val.split(",") if v.strip()]
+            values: list[str] = []
+            for item in _split_unquoted(val, ","):
+                item = item.strip()
+                if len(item) >= 2 and item[0] == '"' and item[-1] == '"':
+                    item = item[1:-1]
+                if key.strip().upper() == "TYPE":
+                    # TYPE can quote the entire comma-separated list (RFC 6350 §5.6).
+                    values.extend(t.strip().lower() for t in item.split(",") if t.strip())
+                elif item.strip():
+                    values.append(item.strip().lower())
         else:
-            key, values = "TYPE", [part.strip().lower()]  # vCard 2.1 style
-        out.setdefault(key.upper(), []).extend(values)
+            key, values = "TYPE", [part.strip().strip('"').lower()]  # vCard 2.1 style
+        out.setdefault(key.strip().upper(), []).extend(values)
     return out
 
 
@@ -222,13 +281,14 @@ def _card(lines: list[str], source: str) -> Contact | None:
     labels: dict[str, str] = {}  # Apple: item1.X-ABLabel → a custom label for item1.*
     grouped: list[tuple[str, str, int]] = []  # (group, kind, index) to relabel later
     for line in lines:
-        m = _LINE.match(line)
-        if not m:
+        parsed = _parse_line(line)
+        if parsed is None:
             continue
-        name = m.group("name").upper()
-        params = _params(m.group("params") or "")
-        value = _decode(m.group("value"), params).strip()
-        group = (m.group("group") or "").lower()
+        raw_group, raw_name, raw_params, raw_value = parsed
+        name = raw_name.upper()
+        params = _params(raw_params)
+        value = _decode(raw_value, params).strip()
+        group = raw_group.lower()
         if not value:
             continue
         pref = "pref" in params.get("TYPE", []) or params.get("PREF") == ["1"]

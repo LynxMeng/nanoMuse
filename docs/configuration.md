@@ -376,6 +376,8 @@ Across clock changes, a repeating meeting with an explicit end keeps its elapsed
 
 Who is who. The agent looks people up before writing to them and never guesses an address; the approval card for an email names the recipient from the address book and warns when it does not know them. Sources are `.vcf` files (Google Contacts (*Export → vCard*), iCloud, Outlook (*People → Manage → Export*), Nextcloud, an iPhone (*Contacts → select all → Share*) and Android all export one), as a path, an upload from the phone (kept under `<data_dir>/contacts/`), or a link (kept in the vault). vCard 2.1, 3.0 and 4.0 are read, including Apple's `item1.` label groups and quoted-printable names from old phones. Link text is cached in `<data_dir>/contacts-cache.json` (mode 0600).
 
+Quoted vCard parameter values can contain `:`, `;` and `,` without moving the start of the property value or splitting the parameter. A malformed line with an unclosed quote is skipped on its own; following lines and cards still load.
+
 ```toml
 [connectors.contacts]
 enabled = true                    # on by default: the agent's own book needs no source
