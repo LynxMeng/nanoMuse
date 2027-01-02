@@ -389,6 +389,8 @@ name = "Nextcloud"
 url  = "{{vault:CONTACTS_NEXTCLOUD}}"   # a link, kept in the vault: nanomuse vault set CONTACTS_NEXTCLOUD
 ```
 
+People the agent adds to *My contacts* keep the readable UID while it is free. If another person would use the same UID, the new card gets a stable name-derived suffix; an existing or imported UID is never reassigned. If hand-written cards reuse one UID for different people, `get` and `remove` report the ID as ambiguous instead of choosing or deleting both; give each card a distinct UID. Loading never rewrites existing own or imported files.
+
 Besides the sources there is always *My contacts*, `<data_dir>/contacts.vcf`: the people the agent was told about in chat ("the landlord is Bob Li, bob@example.com") through `contacts` action=add, the only book it writes to, and the only one it can remove people from. The `contacts` tool searches by name, nickname, company, email or phone (every word must match, prefixes count, a character inside a Chinese name counts); a look-up is private data and taints the conversation. `nanomuse contacts search | list | add | sources | add-source | remove-source` from the CLI.
 
 ### Web search

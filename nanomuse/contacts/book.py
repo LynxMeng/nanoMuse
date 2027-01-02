@@ -14,8 +14,10 @@ import asyncio
 import json
 import re
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import datetime
+from hashlib import sha256
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -60,6 +62,33 @@ def _tokens(text: str) -> list[str]:
 
 def _digits(text: str) -> str:
     return re.sub(r"\D", "", text)
+
+
+def _new_own_id(name: str, used: set[str]) -> str:
+    """The legacy readable id when free, otherwise a stable name-derived suffix.
+
+    Names without ASCII letters (or with different punctuation/case) shared the legacy
+    slug; an existing id — including one from hand-written or imported cards — is never
+    reused for another person.
+    """
+    base = "own-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40]
+    if base not in used:
+        return base
+    normalized = " ".join(unicodedata.normalize("NFKC", name).split()).casefold()
+    digest = sha256(normalized.encode("utf-8")).hexdigest()[:12]
+    candidate = f"{base}-{digest}"
+    counter = 1
+    while candidate in used:
+        candidate = f"{base}-{digest}-{counter}"
+        counter += 1
+    return candidate
+
+
+def _ambiguous(contact_id: str, count: int) -> ValueError:
+    return ValueError(
+        f"contact id {contact_id!r} is ambiguous: {count} contacts share it; "
+        "give each card its own UID before using get or remove"
+    )
 
 
 class ContactBook:
@@ -277,8 +306,18 @@ class ContactBook:
         return self.status()
 
     # ------------------------------------------------------------------ looking up
+    def _all_cards(self) -> list[Contact]:
+        """Check IDs before display deduplication hides individual cards."""
+        names = {OWN, *(source.name for source in self.settings.sources)}
+        return [
+            card for name, state in self.states.items() if name in names for card in state.contacts
+        ]
+
     def get(self, contact_id: str) -> Contact | None:
-        return next((c for c in self.contacts if c.id == contact_id), None)
+        matches = [c for c in self._all_cards() if c.id == contact_id]
+        if len(matches) > 1:
+            raise _ambiguous(contact_id, len(matches))
+        return matches[0] if matches else None
 
     def by_email(self, address: str) -> Contact | None:
         addr = address.strip().lower()
@@ -355,7 +394,7 @@ class ContactBook:
         existing = next((c for c in own if c.name.lower() == name.lower()), None)
         parts = name.split()
         contact = existing or Contact(
-            id="own-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:40],
+            id=_new_own_id(name, {c.id for c in self._all_cards()}),
             name=name,
             first=parts[0] if len(parts) > 1 else "",
             last=" ".join(parts[1:]) if len(parts) > 1 else "",
@@ -384,11 +423,11 @@ class ContactBook:
 
     def remove(self, contact_id: str) -> Contact | None:
         """Take a person out of the agent's own book; people from sources stay."""
-        own = list(self.own)
-        hit = next((c for c in own if c.id == contact_id), None)
-        if hit is None:
+        hit = self.get(contact_id)
+        if hit is None or hit.source != OWN:
             return None
-        self._write_own([c for c in own if c.id != contact_id])
+        own = list(self.own)
+        self._write_own([c for c in own if c is not hit])
         return hit
 
     def _write_own(self, contacts: list[Contact]) -> None:

@@ -424,6 +424,8 @@ name = "Nextcloud"
 url  = "{{vault:CONTACTS_NEXTCLOUD}}"   # a link, kept in the vault: nanomuse vault set CONTACTS_NEXTCLOUD
 ```
 
+智能体加入「我的联系人」时，只要可读 ID 尚未被占用就继续沿用。若另一位联系人会得到相同 ID，新卡片会追加根据姓名生成的稳定后缀，不会重新分配已有或导入联系人的 UID。手写卡片若让不同联系人共用一个 UID，`get` 和 `remove` 会明确报告该 ID 有歧义，不再任选其一或批量删除；请为每张卡片设置不同 UID。加载时不会改写已有或导入文件。
+
 除这些来源外，程序始终保留「我的联系人」，文件为 `<data_dir>/contacts.vcf`。聊天中告诉智能体的人，例如「房东是 Bob Li，bob@example.com」，会通过 `contacts` 的 action=add 加入这里。这是智能体唯一可以写入和删除联系人的通讯录。
 
 `contacts` 可按姓名、昵称、公司、邮箱或电话搜索，要求每个搜索词都匹配，支持前缀，中文姓名中的单个字也可匹配。查询联系人会读取私密数据，因此将对话标为已污染。CLI 对应命令为 `nanomuse contacts search | list | add | sources | add-source | remove-source`。

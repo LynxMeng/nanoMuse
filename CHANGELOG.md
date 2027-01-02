@@ -13,6 +13,7 @@ All notable changes to nanoMuse. The format follows [Keep a Changelog](https://k
 
 ### Runtime
 
+- Fixed removing one of two contacts added with non-Latin or similarly punctuated names deleting both, and made duplicate hand-written UIDs fail clearly instead of picking or batch-deleting a card.
 - Added sharing for finished background results, including quiet ones. The original device now checks that a proposal still matches its plan before applying a decision from another device. For #1170 and #593.
 - Added optional tool lookup for models with small context windows. The runtime checks permissions for the selected tool, including when its arguments arrive as JSON text. For #926.
 - Fixed a repeated sync overwriting a pending edit to a profile document, including files with no final newline. For #1226.
